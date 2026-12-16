@@ -1,0 +1,49 @@
+[22-Aug-2026 15:38:09 Asia/Jakarta] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.3.0". You are running 8.2.33. in /home/bprkgcoi/public_html/website/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/bprkgcoi/public_html/website/vendor/composer/autoload_real.php(25): require()
+#1 /home/bprkgcoi/public_html/website/vendor/autoload.php(22): ComposerAutoloaderInit53b5d56b3b7e3cbac1713e68c8850f6c::getLoader()
+#2 /home/bprkgcoi/public_html/website/artisan(10): require('/home/bprkgcoi/...')
+#3 {main}
+  thrown in /home/bprkgcoi/public_html/website/vendor/composer/platform_check.php on line 22
+[22-Aug-2026 15:39:10 Asia/Jakarta] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.3.0". You are running 8.2.33. in /home/bprkgcoi/public_html/website/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/bprkgcoi/public_html/website/vendor/composer/autoload_real.php(25): require()
+#1 /home/bprkgcoi/public_html/website/vendor/autoload.php(22): ComposerAutoloaderInit53b5d56b3b7e3cbac1713e68c8850f6c::getLoader()
+#2 /home/bprkgcoi/public_html/website/artisan(10): require('/home/bprkgcoi/...')
+#3 {main}
+  thrown in /home/bprkgcoi/public_html/website/vendor/composer/platform_check.php on line 22
+[22-Aug-2026 15:47:32 Asia/Jakarta] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.3.0". You are running 8.2.33. in /home/bprkgcoi/public_html/website/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/bprkgcoi/public_html/website/vendor/composer/autoload_real.php(25): require()
+#1 /home/bprkgcoi/public_html/website/vendor/autoload.php(22): ComposerAutoloaderInit53b5d56b3b7e3cbac1713e68c8850f6c::getLoader()
+#2 /home/bprkgcoi/public_html/website/artisan(10): require('/home/bprkgcoi/...')
+#3 {main}
+  thrown in /home/bprkgcoi/public_html/website/vendor/composer/platform_check.php on line 22
+[24-Aug-2026 08:25:26 Asia/Jakarta] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.3.0". You are running 8.2.33. in /home/bprkgcoi/public_html/website/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/bprkgcoi/public_html/website/vendor/composer/autoload_real.php(25): require()
+#1 /home/bprkgcoi/public_html/website/vendor/autoload.php(22): ComposerAutoloaderInit53b5d56b3b7e3cbac1713e68c8850f6c::getLoader()
+#2 /home/bprkgcoi/public_html/website/artisan(10): require('/home/bprkgcoi/...')
+#3 {main}
+  thrown in /home/bprkgcoi/public_html/website/vendor/composer/platform_check.php on line 22
+[24-Aug-2026 18:38:48 Asia/Jakarta] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.3.0". You are running 8.2.33. in /home/bprkgcoi/public_html/website/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/bprkgcoi/public_html/website/vendor/composer/autoload_real.php(25): require()
+#1 /home/bprkgcoi/public_html/website/vendor/autoload.php(22): ComposerAutoloaderInit53b5d56b3b7e3cbac1713e68c8850f6c::getLoader()
+#2 /home/bprkgcoi/public_html/website/artisan(10): require('/home/bprkgcoi/...')
+#3 {main}
+  thrown in /home/bprkgcoi/public_html/website/vendor/composer/platform_check.php on line 22
+[24-Aug-2026 18:39:11 Asia/Jakarta] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.3.0". You are running 8.2.33. in /home/bprkgcoi/public_html/website/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/bprkgcoi/public_html/website/vendor/composer/autoload_real.php(25): require()
+#1 /home/bprkgcoi/public_html/website/vendor/autoload.php(22): ComposerAutoloaderInit53b5d56b3b7e3cbac1713e68c8850f6c::getLoader()
+#2 /home/bprkgcoi/public_html/website/artisan(10): require('/home/bprkgcoi/...')
+#3 {main}
+  thrown in /home/bprkgcoi/public_html/website/vendor/composer/platform_check.php on line 22
+[11-Sep-2026 08:57:41 Asia/Jakarta] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.3.0". You are running 8.2.33. in /home/bprkgcoi/public_html/website/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/bprkgcoi/public_html/website/vendor/composer/autoload_real.php(25): require()
+#1 /home/bprkgcoi/public_html/website/vendor/autoload.php(22): ComposerAutoloaderInit53b5d56b3b7e3cbac1713e68c8850f6c::getLoader()
+#2 /home/bprkgcoi/public_html/website/artisan(10): require('/home/bprkgcoi/...')
+#3 {main}
+  thrown in /home/bprkgcoi/public_html/website/vendor/composer/platform_check.php on line 22

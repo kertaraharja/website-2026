@@ -1,0 +1,102 @@
+import defaultTheme from 'tailwindcss/defaultTheme';
+import forms from '@tailwindcss/forms';
+import containerQueries from '@tailwindcss/container-queries';
+import typography from '@tailwindcss/typography';
+
+/** @type {import('tailwindcss').Config} */
+export default {
+    content: [
+        './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
+        './storage/framework/views/*.php',
+        './resources/**/*.blade.php',
+        './resources/**/*.js',
+        './resources/**/*.vue',
+    ],
+    theme: {
+        extend: {
+            "colors": {
+                "surface-container-low": "#f8faf9",
+                "on-secondary": "#ffffff",
+                "outline": "#d1dada",
+                "secondary-fixed-dim": "#78d1ff",
+                "background-alt": "#F9FBFA",
+                "tertiary-fixed": "#ffdbcb",
+                "surface-container": "#f0f4f3",
+                "on-tertiary-fixed": "#341100",
+                "on-surface-variant": "#4a5b5b",
+                "on-secondary-fixed": "#001e2c",
+                "primary-container": "#002b2b",
+                "primary-50": "oklch(0.97 0.010 195)",
+                "primary-100": "oklch(0.93 0.020 195)",
+                "primary-200": "oklch(0.85 0.032 195)",
+                "primary-300": "oklch(0.74 0.042 195)",
+                "primary-400": "oklch(0.58 0.050 195)",
+                "primary-500": "oklch(0.44 0.055 195)",
+                "primary-600": "oklch(0.4689 0.0754 199.82)", // #10676b
+                "primary-700": "oklch(0.26 0.048 195)",
+                "primary-800": "oklch(0.20 0.038 195)",
+                "primary-900": "oklch(0.15 0.028 195)",
+                "primary-950": "oklch(0.10 0.022 195)",
+                "secondary-50": "oklch(0.97 0.015 231)",
+                "secondary-100": "oklch(0.93 0.030 231)",
+                "secondary-200": "oklch(0.85 0.050 231)",
+                "secondary-300": "oklch(0.75 0.075 231)",
+                "secondary-400": "oklch(0.62 0.090 231)",
+                "secondary-500": "oklch(0.479 0.097 231)",
+                "secondary-600": "oklch(0.40 0.090 231)",
+                "secondary-700": "oklch(0.32 0.078 231)",
+                "secondary-800": "oklch(0.24 0.060 231)",
+                "secondary-900": "oklch(0.17 0.042 231)",
+                "on-secondary-fixed-variant": "#004c68",
+                "tertiary": "#894721",
+                "on-error-container": "#93000a",
+                "tertiary-container": "#a75f37",
+                "on-primary": "#ffffff",
+                "background": "#ffffff",
+                "primary": "#10676b",
+                "surface-bright": "#ffffff",
+                "error": "#ba1a1a",
+                "on-primary-fixed-variant": "#002b2b",
+                "surface-container-highest": "#e1e8e7",
+                "primary-fixed-dim": "#66b3b3",
+                "surface-dim": "#e8edeb",
+                "on-background": "#0a1a1a",
+                "on-primary-container": "#ccffff",
+                "outline-variant": "#e1e8e7",
+                "surface": "#ffffff",
+                "error-container": "#ffdad6",
+                "on-primary-fixed": "#001a1a",
+                "surface-tint": "#003d3d",
+                "surface-white": "#FFFFFF",
+                "surface-container-lowest": "#ffffff",
+                "secondary-container": "#5bcaff",
+                "on-tertiary": "#ffffff",
+                "primary-fixed": "#005a5a",
+                "surface-container-high": "#ebf0ee",
+                "surface-variant": "#f1f5f4",
+                "on-error": "#ffffff",
+                "on-tertiary-fixed-variant": "#723611",
+                "inverse-surface": "#1b1c1c",
+                "secondary-fixed": "#c3e8ff",
+                "secondary": "#006689",
+                "inverse-on-surface": "#f2f0f0",
+                "tertiary-fixed-dim": "#ffb691",
+                "inverse-primary": "#77d6d5",
+                "on-secondary-container": "#005371",
+                "on-surface": "#0a1a1a"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.5rem",
+                "lg": "0.75rem",
+                "xl": "1rem",
+                "2xl": "1.5rem",
+                "3xl": "2.5rem",
+                "full": "9999px"
+            },
+            "transitionTimingFunction": {
+                "out-expo": "cubic-bezier(0.16, 1, 0.3, 1)"
+            }
+        },
+    },
+    plugins: [forms, containerQueries, typography],
+};
