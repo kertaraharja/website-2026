@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\PromotionResource\Pages;
 
 use App\Filament\Resources\PromotionResource;
-use App\Support\WebpImageEncoder;
+use App\Support\WebsiteImages;
 use Filament\Actions;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
@@ -14,6 +14,16 @@ class EditPromotion extends EditRecord
 {
     protected static string $resource = PromotionResource::class;
 
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        $first = $data['additional_images'][0] ?? null;
+        if ($first && $first !== $this->record->image_path) {
+            $data['original_image_path'] = $first;
+        }
+
+        return $data;
+    }
+
     protected function getHeaderActions(): array
     {
         return [
@@ -22,25 +32,8 @@ class EditPromotion extends EditRecord
                 ->color('info')
                 ->icon('heroicon-o-document-text')
                 ->action(function () {
-                    // 'image_path' is derived from additional_images[0] by
-                    // Promotion's boot()::saving() hook — must fill
-                    // additional_images instead. Unlike a plain seeder, this
-                    // fills a LIVE Filament form: the FileUpload field renders
-                    // its own preview via Storage::disk($disk)->url($path)
-                    // (vendor/filament/forms/src/Components/BaseFileUpload.php),
-                    // which has no asset-path fallback like HasImage does — so
-                    // this one genuinely needs the file uploaded to the
-                    // 'public' disk (S3/Supabase) first, not just an asset path.
-                    $imagePath = null;
                     $source = public_path('media/iklan.webp');
-
-                    if (File::exists($source)) {
-                        $imagePath = 'promotions/images/iklan.webp';
-
-                        if (! Storage::disk('public')->exists($imagePath)) {
-                            Storage::disk('public')->put($imagePath, File::get($source));
-                        }
-                    }
+                    $imagePath = File::exists($source) ? WebsiteImages::Promotion->store(File::get($source)) : null;
 
                     $this->form->fill([
                         'title' => 'Nikmati kemudahan pembukaan rekening Bank Kerta Raharja melalui aplikasi BDS Pay',
@@ -80,24 +73,20 @@ class EditPromotion extends EditRecord
     public function recropImage(int $x, int $y, int $width, int $height): void
     {
         $record = $this->record;
+        $source = $record->cropSource();
 
-        if (! $record->original_image_path || ! Storage::disk('public')->exists($record->original_image_path)) {
+        if (! $source || ! Storage::disk(WebsiteImages::disk($source))->exists($source)) {
             Notification::make()->title('Foto asli tidak ditemukan')->danger()->send();
 
             return;
         }
 
-        $newPath = WebpImageEncoder::cropAndStore($record->original_image_path, $x, $y, $width, $height, 'promotions/images');
+        $newPath = WebsiteImages::Promotion->crop($source, $x, $y, $width, $height);
 
         $images = array_values($record->additional_images ?? []);
-        $oldFirst = $images[0] ?? null;
         $images[0] = $newPath;
 
-        if ($oldFirst && $oldFirst !== $record->original_image_path) {
-            Storage::disk('public')->delete($oldFirst);
-        }
-
-        $record->update(['additional_images' => $images]);
+        $record->update(['original_image_path' => $source, 'additional_images' => $images]);
         $this->form->fill(array_merge($this->data, ['additional_images' => $images, 'image_path' => $newPath]));
 
         Notification::make()->title('Foto berhasil di-crop ulang')->success()->send();

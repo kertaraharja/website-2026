@@ -24,7 +24,8 @@ class ImageFit
      */
     public static function shouldLetterbox(string $path, ?string $ratio = null): bool
     {
-        if (! Storage::disk('public')->exists($path)) {
+        $disk = WebsiteImages::disk($path);
+        if ($disk === 'public' && ! Storage::disk($disk)->exists($path)) {
             return false;
         }
 
@@ -32,17 +33,13 @@ class ImageFit
         // di path yang sama diganti (mis. lewat fitur crop ulang), mtime-nya
         // berubah dan otomatis menghasilkan key baru, jadi keputusan lama
         // nggak pernah nyangkut permanen ke file yang sudah beda.
-        $lastModified = Storage::disk('public')->lastModified($path);
+        $lastModified = $disk === 's3' ? 0 : Storage::disk($disk)->lastModified($path);
         $cacheKey = 'image-fit:'.md5($path.'|'.($ratio ?? 'fluid').'|'.$lastModified);
 
-        return Cache::remember($cacheKey, now()->addDays(30), function () use ($path, $ratio) {
-            $contents = Storage::disk('public')->get($path);
-
-            if ($contents === null) {
-                return false;
-            }
-
-            $size = @getimagesizefromstring($contents);
+        return Cache::remember($cacheKey, now()->addDays(30), function () use ($path, $ratio, $disk) {
+            $size = $disk === 's3'
+                ? Cache::get('image-size:'.$path, false)
+                : @getimagesizefromstring(Storage::disk($disk)->get($path) ?? '');
 
             if ($size === false || $size[0] <= 0 || $size[1] <= 0) {
                 return false;

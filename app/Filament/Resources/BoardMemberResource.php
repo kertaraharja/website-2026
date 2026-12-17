@@ -4,7 +4,9 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\BoardMemberResource\Pages;
 use App\Filament\Resources\BoardMemberResource\RelationManagers;
+use App\Filament\WebsiteImageUpload;
 use App\Models\BoardMember;
+use App\Support\WebsiteImages;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -49,7 +51,8 @@ class BoardMemberResource extends Resource
                     }),
                 Forms\Components\Hidden::make('type')
                     ->required(),
-                Forms\Components\FileUpload::make('image_path')->helperText('Rekomendasi ukuran: 800x1000px (Potret).')
+                WebsiteImageUpload::make(WebsiteImages::BoardMember, 'image_path')
+                    ->helperText('Rekomendasi ukuran: 800x1000px (Potret).')
                     ->image()
                     ->maxSize(5120),
                 Forms\Components\Hidden::make('sort_order')
@@ -74,6 +77,7 @@ class BoardMemberResource extends Resource
                 Tables\Columns\TextColumn::make('position')
                     ->searchable(),
                 Tables\Columns\ImageColumn::make('image_path')
+                    ->getStateUsing(fn (BoardMember $record) => $record->image_url)
                     ->checkFileExistence(false),
                 Tables\Columns\IconColumn::make('is_active')
                     ->boolean(),

@@ -5,17 +5,12 @@ declare(strict_types=1);
 namespace App\Observers;
 
 use App\Models\BoardMember;
-use App\Observers\Concerns\ClearsOldImage;
+use App\Observers\Concerns\CleansWebsiteImages;
 use Illuminate\Support\Facades\Cache;
 
 class BoardMemberObserver
 {
-    use ClearsOldImage;
-
-    public function updating(BoardMember $boardMember): void
-    {
-        $this->replaceImage($boardMember);
-    }
+    use CleansWebsiteImages;
 
     public function saved(BoardMember $boardMember): void
     {
@@ -24,7 +19,7 @@ class BoardMemberObserver
 
     public function deleted(BoardMember $boardMember): void
     {
-        $this->removeImage($boardMember);
+        $this->removeFiles($this->paths($boardMember->attributesToArray()));
         Cache::forget('board-members.all');
     }
 }

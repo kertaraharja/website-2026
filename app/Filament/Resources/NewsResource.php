@@ -5,17 +5,15 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\NewsResource\Pages;
 use App\Filament\Resources\NewsResource\RelationManagers;
 use App\Models\News;
-use App\Support\WebpImageEncoder;
+use App\Filament\WebsiteImageUpload;
+use App\Support\WebsiteImages;
 use Filament\Forms;
-use Filament\Forms\Components\BaseFileUpload;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Illuminate\Support\Arr;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class NewsResource extends Resource
 {
@@ -48,53 +46,25 @@ class NewsResource extends Resource
                 Forms\Components\RichEditor::make('content')
                     ->required()
                     ->columnSpanFull(),
-                Forms\Components\FileUpload::make('additional_images')
+                WebsiteImageUpload::make(WebsiteImages::News, 'additional_images')
                     ->label('Gambar (Upload hingga 4 gambar)')
                     ->image()
                     ->maxSize(5120)
                     ->multiple()
                     ->maxFiles(4)
-                    ->disk('public')
-                    ->directory('news/images')
                     ->id('news-images-upload')
                     ->extraAttributes(['class' => 'relative'])
-                    ->saveUploadedFileUsing(function (BaseFileUpload $component, TemporaryUploadedFile $file): ?string {
-                        $filename = pathinfo($component->getUploadedFileNameForStorage($file), PATHINFO_FILENAME).'.webp';
-                        $path = trim($component->getDirectory().'/'.$filename, '/');
-                        $component->getDisk()->put($path, WebpImageEncoder::encodeFromPath($file->getRealPath()));
-
-                        return $path;
-                    })
-                    ->afterStateUpdated(function ($state, Forms\Set $set) {
-                        // See PromotionResource's identical guard: skip
-                        // persisting anything but an already-resolved string
-                        // storage path, to avoid silently corrupting
-                        // original_image_path with an ephemeral temp OS path.
-                        $first = is_array($state) ? Arr::first($state) : $state;
-
-                        if (is_string($first)) {
-                            $set('original_image_path', $first);
-                        }
-                    })
                     ->helperText('Rekomendasi ukuran: 800x600px (Lanskap, rasio 4:3). Upload dulu lalu simpan; ikon pensil di pojok foto pertama untuk crop ulang.'),
-                Forms\Components\Hidden::make('original_image_path'),
                 Forms\Components\ViewField::make('recrop_action')
                     ->view('filament.forms.recrop-button', ['aspectRatio' => 4 / 3, 'aspectRatioLabel' => '4:3', 'targetId' => 'news-images-upload'])
                     ->label(false)
                     ->extraFieldWrapperAttributes(['class' => 'hidden'])
-                    ->visible(fn (?News $record) => filled($record?->original_image_path))
+                    ->visible(fn (?News $record) => filled($record?->cropSource()))
                     ->dehydrated(false),
-                Forms\Components\FileUpload::make('thumbnail_path')
+                WebsiteImageUpload::make(WebsiteImages::News, 'thumbnail_path')
                     ->label('Thumbnail Kartu (Opsional)')
                     ->image()
                     ->maxSize(5120)
-                    ->saveUploadedFileUsing(function (BaseFileUpload $component, TemporaryUploadedFile $file): ?string {
-                        $filename = pathinfo($component->getUploadedFileNameForStorage($file), PATHINFO_FILENAME).'.webp';
-                        $path = trim($component->getDirectory().'/'.$filename, '/');
-                        $component->getDisk()->put($path, WebpImageEncoder::encodeFromPath($file->getRealPath()));
-
-                        return $path;
-                    })
                     ->helperText('Kosongkan untuk otomatis pakai foto pertama di atas. Isi ini kalau mau framing beda khusus untuk kartu di halaman daftar berita (rasio 4:3).'),
                 Forms\Components\DateTimePicker::make('published_at')
                     ->required(),
@@ -125,6 +95,7 @@ class NewsResource extends Resource
                 Tables\Columns\TextColumn::make('slug')
                     ->searchable(),
                 Tables\Columns\ImageColumn::make('image_path')
+                    ->getStateUsing(fn (News $record) => $record->image_url)
                     ->checkFileExistence(false),
                 Tables\Columns\TextColumn::make('published_at')
                     ->dateTime()

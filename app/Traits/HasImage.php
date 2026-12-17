@@ -8,6 +8,11 @@ use App\Support\ImageUrlResolver;
 
 trait HasImage
 {
+    public function cropSource(): ?string
+    {
+        return $this->original_image_path ?: $this->image_path;
+    }
+
     public function getImageUrlAttribute(): string
     {
         return ImageUrlResolver::resolve($this->image_path) ?? asset('images/placeholder.webp'); // Ensure you have this file in public/images

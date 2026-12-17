@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\ProductResource\Pages;
 
 use App\Filament\Resources\ProductResource;
-use App\Support\WebpImageEncoder;
+use App\Support\WebsiteImages;
 use Filament\Actions;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
@@ -13,7 +13,17 @@ class EditProduct extends EditRecord
 {
     protected static string $resource = ProductResource::class;
 
-        protected function getHeaderActions(): array
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        $first = $data['image_path'] ?? null;
+        if ($first !== $this->record->image_path) {
+            $data['original_image_path'] = $first;
+        }
+
+        return $data;
+    }
+
+    protected function getHeaderActions(): array
     {
         return [
             \Filament\Actions\Action::make('back')
@@ -33,20 +43,17 @@ class EditProduct extends EditRecord
     public function recropImage(int $x, int $y, int $width, int $height): void
     {
         $record = $this->record;
+        $source = $record->cropSource();
 
-        if (! $record->original_image_path || ! Storage::disk('public')->exists($record->original_image_path)) {
+        if (! $source || ! Storage::disk(WebsiteImages::disk($source))->exists($source)) {
             Notification::make()->title('Foto asli tidak ditemukan')->danger()->send();
 
             return;
         }
 
-        $newPath = WebpImageEncoder::cropAndStore($record->original_image_path, $x, $y, $width, $height, 'products');
+        $newPath = WebsiteImages::Product->crop($source, $x, $y, $width, $height);
 
-        if ($record->image_path && $record->image_path !== $record->original_image_path) {
-            Storage::disk('public')->delete($record->image_path);
-        }
-
-        $record->update(['image_path' => $newPath]);
+        $record->update(['original_image_path' => $source, 'image_path' => $newPath]);
         $this->form->fill(array_merge($this->data, ['image_path' => $newPath]));
 
         Notification::make()->title('Foto berhasil di-crop ulang')->success()->send();

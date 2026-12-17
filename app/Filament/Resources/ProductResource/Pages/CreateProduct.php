@@ -10,6 +10,16 @@ class CreateProduct extends CreateRecord
 {
     protected static string $resource = ProductResource::class;
 
+    protected function mutateFormDataBeforeCreate(array $data): array
+    {
+        $first = $data['image_path'] ?? null;
+        if ($first) {
+            $data['original_image_path'] = $first;
+        }
+
+        return $data;
+    }
+
     protected function getHeaderActions(): array
     {
         return [

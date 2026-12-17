@@ -35,6 +35,11 @@ Route::get('/produk/{type}/{slug}', [ProductController::class, 'show'])->name('p
 Route::get('/promosi', [PromotionController::class, 'index'])->name('promotions.index');
 Route::get('/promosi/{slug}', [PromotionController::class, 'show'])->name('promotions.show');
 
+Route::get('/admin/image-preview/{key}', \App\Http\Controllers\Web\ImagePreviewController::class)
+    ->middleware('auth')
+    ->where('key', \App\Support\WebsiteImages::keyPattern())
+    ->name('admin.image-preview');
+
 Route::get('/berita', [NewsController::class, 'index'])->name('news.index');
 Route::get('/berita/{slug}', [NewsController::class, 'show'])->name('news.show');
 
@@ -79,4 +84,4 @@ Route::get('/admin/eform-media/{media}', [\App\Http\Controllers\Admin\EFormMedia
 // bookmark/link lama yang masih nunjuk ke URL default Filament tsb.
 Route::redirect('/admin/login', '/login');
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

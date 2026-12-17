@@ -10,6 +10,16 @@ class CreateNews extends CreateRecord
 {
     protected static string $resource = NewsResource::class;
 
+    protected function mutateFormDataBeforeCreate(array $data): array
+    {
+        $first = $data['additional_images'][0] ?? null;
+        if ($first) {
+            $data['original_image_path'] = $first;
+        }
+
+        return $data;
+    }
+
     protected function getHeaderActions(): array
     {
         return [

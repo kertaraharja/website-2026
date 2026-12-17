@@ -1,7 +1,7 @@
 @php
     $record = $getRecord();
-    $originalPath = $record?->original_image_path;
-    $originalUrl = $originalPath ? \Illuminate\Support\Facades\Storage::disk('public')->url($originalPath) : null;
+    $originalPath = $record && method_exists($record, 'cropSource') ? $record->cropSource() : $record?->original_image_path;
+    $originalUrl = $originalPath ? \App\Support\WebsiteImages::previewUrl($originalPath) : null;
     $aspectRatio = $aspectRatio ?? null;
     $aspectRatioLabel = $aspectRatioLabel ?? null;
     $targetId = $targetId ?? null;

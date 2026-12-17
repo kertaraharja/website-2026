@@ -23,7 +23,7 @@ class EFormMediaController extends Controller
     {
         abort_unless(
             $media->mediable_type === \App\Models\EForm::class
-                && (auth()->user()?->hasRole('admin') || auth()->user()?->hasPermissionTo('access_EForm')),
+            && (auth()->user()?->hasRole('admin') || auth()->user()?->hasPermissionTo('access_EForm')),
             403
         );
 

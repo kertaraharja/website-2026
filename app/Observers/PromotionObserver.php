@@ -6,18 +6,12 @@ namespace App\Observers;
 
 use App\Models\News;
 use App\Models\Promotion;
-use App\Observers\Concerns\ClearsOldImage;
+use App\Observers\Concerns\CleansWebsiteImages;
 use Illuminate\Support\Facades\Cache;
 
 class PromotionObserver
 {
-    use ClearsOldImage;
-
-    public function updating(Promotion $promotion): void
-    {
-        $this->replaceImage($promotion);
-        $this->replaceImage($promotion, 'thumbnail_path');
-    }
+    use CleansWebsiteImages;
 
     /**
      * Mirror of NewsObserver::saving() — only one News/Promotion can ever be
@@ -42,11 +36,7 @@ class PromotionObserver
 
     public function deleted(Promotion $promotion): void
     {
-        $this->removeImage($promotion);
-        if ($promotion->thumbnail_path) {
-            $this->removeImage($promotion, 'thumbnail_path');
-        }
-        $this->removeGalleryImages($promotion);
+        $this->removeFiles($this->paths($promotion->attributesToArray()));
         Cache::forget('promotions.active');
         Cache::forget('promotions.hero_info');
     }

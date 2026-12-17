@@ -3,8 +3,9 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\BranchResource\Pages;
-use App\Filament\Resources\BranchResource\RelationManagers;
+use App\Filament\WebsiteImageUpload;
 use App\Models\Branch;
+use App\Support\WebsiteImages;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -50,12 +51,24 @@ class BranchResource extends Resource
                     ->email(),
                 Forms\Components\Textarea::make('map_url')
                     ->columnSpanFull(),
-                Forms\Components\FileUpload::make('image_url')->helperText('Rekomendasi ukuran: 800x600px (Lanskap).')
+                WebsiteImageUpload::make(WebsiteImages::Branch, 'image_url')
+                    ->helperText('Rekomendasi 800 × 600 piksel (4:3). Simpan foto lalu klik ikon pensil untuk crop ulang.')
                     ->label('Foto Cabang')
                     ->image()
                     ->maxSize(5120)
-                    ->directory('branches')
+                    ->id('branch-photo-upload')
+                    ->extraAttributes(['class' => 'relative'])
                     ->columnSpanFull(),
+                Forms\Components\ViewField::make('recrop_action')
+                    ->view('filament.forms.recrop-button', [
+                        'aspectRatio' => 4 / 3,
+                        'aspectRatioLabel' => '4:3',
+                        'targetId' => 'branch-photo-upload',
+                    ])
+                    ->label(false)
+                    ->extraFieldWrapperAttributes(['class' => 'hidden'])
+                    ->visible(fn (?Branch $record) => filled($record?->cropSource()))
+                    ->dehydrated(false),
             ]);
     }
 
@@ -69,6 +82,7 @@ class BranchResource extends Resource
                     ->label('Urutan')
                     ->sortable(),
                 Tables\Columns\ImageColumn::make('image_url')
+                    ->getStateUsing(fn (Branch $record) => $record->photoUrl())
                     ->label('Foto')
                     ->circular()
                     ->checkFileExistence(false),

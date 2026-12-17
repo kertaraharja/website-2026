@@ -33,6 +33,10 @@ class ImageUrlResolver
             return $path;
         }
 
+        if (WebsiteImages::disk($path) === 's3') {
+            return Storage::disk('s3')->temporaryUrl($path, now()->addHour());
+        }
+
         return Storage::disk('public')->url($path);
     }
 }

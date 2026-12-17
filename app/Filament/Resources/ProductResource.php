@@ -5,16 +5,15 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\ProductResource\Pages;
 use App\Filament\Resources\ProductResource\RelationManagers;
 use App\Models\Product;
-use App\Support\WebpImageEncoder;
+use App\Filament\WebsiteImageUpload;
+use App\Support\WebsiteImages;
 use Filament\Forms;
-use Filament\Forms\Components\BaseFileUpload;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class ProductResource extends Resource
 {
@@ -65,45 +64,23 @@ class ProductResource extends Resource
                 Forms\Components\RichEditor::make('terms')
                     ->label('Syarat & Ketentuan')
                     ->columnSpanFull(),
-                Forms\Components\FileUpload::make('image_path')
+                WebsiteImageUpload::make(WebsiteImages::Product, 'image_path')
                     ->label('Gambar Produk')
                     ->image()
                     ->maxSize(5120)
                     ->id('product-image-upload')
                     ->extraAttributes(['class' => 'relative'])
-                    ->saveUploadedFileUsing(function (BaseFileUpload $component, TemporaryUploadedFile $file): ?string {
-                        $filename = pathinfo($component->getUploadedFileNameForStorage($file), PATHINFO_FILENAME).'.webp';
-                        $path = trim($component->getDirectory().'/'.$filename, '/');
-                        $component->getDisk()->put($path, WebpImageEncoder::encodeFromPath($file->getRealPath()));
-
-                        return $path;
-                    })
-                    ->afterStateUpdated(function ($state, Forms\Set $set) {
-                        // See PromotionResource's identical guard for why this
-                        // only accepts an already-resolved string path.
-                        if (is_string($state)) {
-                            $set('original_image_path', $state);
-                        }
-                    })
                     ->helperText('Rekomendasi ukuran: 800x600px (Lanskap, rasio 4:3). Upload dulu lalu simpan, baru gunakan ikon pensil di pojok foto untuk memotong ulang.'),
-                Forms\Components\Hidden::make('original_image_path'),
                 Forms\Components\ViewField::make('recrop_action')
                     ->view('filament.forms.recrop-button', ['aspectRatio' => 4 / 3, 'aspectRatioLabel' => '4:3', 'targetId' => 'product-image-upload'])
                     ->label(false)
                     ->extraFieldWrapperAttributes(['class' => 'hidden'])
-                    ->visible(fn (?Product $record) => filled($record?->original_image_path))
+                    ->visible(fn (?Product $record) => filled($record?->cropSource()))
                     ->dehydrated(false),
-                Forms\Components\FileUpload::make('thumbnail_path')
+                WebsiteImageUpload::make(WebsiteImages::Product, 'thumbnail_path')
                     ->label('Thumbnail Kartu (Opsional)')
                     ->image()
                     ->maxSize(5120)
-                    ->saveUploadedFileUsing(function (BaseFileUpload $component, TemporaryUploadedFile $file): ?string {
-                        $filename = pathinfo($component->getUploadedFileNameForStorage($file), PATHINFO_FILENAME).'.webp';
-                        $path = trim($component->getDirectory().'/'.$filename, '/');
-                        $component->getDisk()->put($path, WebpImageEncoder::encodeFromPath($file->getRealPath()));
-
-                        return $path;
-                    })
                     ->helperText('Kosongkan untuk otomatis pakai Gambar Produk di atas. Isi ini kalau mau framing beda khusus untuk kartu di halaman daftar produk (rasio 4:3).'),
                 Forms\Components\Toggle::make('is_active')->default(true)
                     ->label('Aktif')
@@ -130,6 +107,7 @@ class ProductResource extends Resource
                 Tables\Columns\TextColumn::make('name')
                     ->searchable(),
                 Tables\Columns\ImageColumn::make('image_path')
+                    ->getStateUsing(fn (Product $record) => $record->image_url)
                     ->checkFileExistence(false),
                 Tables\Columns\IconColumn::make('is_active')
                     ->boolean(),

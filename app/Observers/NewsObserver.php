@@ -6,18 +6,12 @@ namespace App\Observers;
 
 use App\Models\News;
 use App\Models\Promotion;
-use App\Observers\Concerns\ClearsOldImage;
+use App\Observers\Concerns\CleansWebsiteImages;
 use Illuminate\Support\Facades\Cache;
 
 class NewsObserver
 {
-    use ClearsOldImage;
-
-    public function updating(News $news): void
-    {
-        $this->replaceImage($news);
-        $this->replaceImage($news, 'thumbnail_path');
-    }
+    use CleansWebsiteImages;
 
     /**
      * Only one News/Promotion can ever be the homepage hero. Turning this one
@@ -46,11 +40,7 @@ class NewsObserver
 
     public function deleted(News $news): void
     {
-        $this->removeImage($news);
-        if ($news->thumbnail_path) {
-            $this->removeImage($news, 'thumbnail_path');
-        }
-        $this->removeGalleryImages($news);
+        $this->removeFiles($this->paths($news->attributesToArray()));
         Cache::forget('news.hero_info');
         Cache::forget('news.available_years');
     }

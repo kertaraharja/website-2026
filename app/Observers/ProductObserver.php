@@ -5,18 +5,12 @@ declare(strict_types=1);
 namespace App\Observers;
 
 use App\Models\Product;
-use App\Observers\Concerns\ClearsOldImage;
+use App\Observers\Concerns\CleansWebsiteImages;
 use Illuminate\Support\Facades\Cache;
 
 class ProductObserver
 {
-    use ClearsOldImage;
-
-    public function updating(Product $product): void
-    {
-        $this->replaceImage($product);
-        $this->replaceImage($product, 'thumbnail_path');
-    }
+    use CleansWebsiteImages;
 
     public function saved(Product $product): void
     {
@@ -27,11 +21,7 @@ class ProductObserver
 
     public function deleted(Product $product): void
     {
-        $this->removeImage($product);
-        if ($product->thumbnail_path) {
-            $this->removeImage($product, 'thumbnail_path');
-        }
-        $this->removeGalleryImages($product);
+        $this->removeFiles($this->paths($product->attributesToArray()));
         Cache::forget('products.loans');
         Cache::forget('products.savings');
         Cache::forget('eform.products');
