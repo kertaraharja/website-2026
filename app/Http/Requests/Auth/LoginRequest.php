@@ -30,7 +30,13 @@ class LoginRequest extends FormRequest
         return [
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
+            'captcha' => ['required', 'string'],
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['captcha.required' => 'Masukkan kode verifikasi pada gambar.'];
     }
 
     /**
@@ -41,6 +47,20 @@ class LoginRequest extends FormRequest
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
+
+        $challenge = $this->session()->pull('login_captcha');
+        if (! $challenge || $challenge['expires'] <= now()->timestamp) {
+            throw ValidationException::withMessages([
+                'captcha' => 'Kode verifikasi sudah tidak berlaku. Masukkan kode baru.',
+            ]);
+        }
+
+        if (! hash_equals($challenge['code'], $this->input('captcha'))) {
+            RateLimiter::hit($this->throttleKey());
+            throw ValidationException::withMessages([
+                'captcha' => 'Kode verifikasi salah. Masukkan kode pada gambar baru.',
+            ]);
+        }
 
         $credentials = $this->only('email', 'password');
         $credentials['email'] = Str::lower($credentials['email']);

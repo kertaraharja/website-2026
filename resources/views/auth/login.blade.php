@@ -9,7 +9,7 @@
         <div>
             <label for="email" class="block text-sm font-medium text-slate-700 mb-1.5">Alamat Email</label>
             <div class="relative">
-                <input id="email" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" autocapitalize="off"
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" autocapitalize="off"
                     class="block w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all duration-200 shadow-sm outline-none" placeholder="Masukkan email Anda" />
             </div>
             <x-input-error :messages="$errors->get('email')" class="mt-2 text-red-500 text-sm" />
@@ -23,6 +23,25 @@
                     class="block w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all duration-200 shadow-sm outline-none" placeholder="••••••••" />
             </div>
             <x-input-error :messages="$errors->get('password')" class="mt-2 text-red-500 text-sm" />
+        </div>
+
+        <div x-data>
+            <label for="captcha" class="block text-sm font-medium text-slate-700 mb-1.5">Kode verifikasi</label>
+            <div class="flex items-center gap-4 mb-2">
+                <img x-ref="challenge" src="{{ route('login.captcha') }}" width="180" height="56"
+                    alt="CAPTCHA lima angka" class="rounded-xl border border-slate-200">
+                <button type="button" class="text-sm font-semibold text-emerald-700 hover:underline"
+                    @click="$refs.challenge.src = $refs.challenge.src.split('?')[0] + '?v=' + Date.now(); $refs.code.value = ''; $refs.code.focus()">
+                    Ganti kode
+                </button>
+            </div>
+            <input id="captcha" x-ref="code" name="captcha" type="text" inputmode="numeric" autocomplete="off"
+                required maxlength="5" pattern="[0-9]{5}" placeholder="Masukkan 5 angka pada gambar"
+                aria-describedby="captcha-error"
+                class="block w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 shadow-sm outline-none">
+            <div id="captcha-error" role="alert">
+                <x-input-error :messages="$errors->get('captcha')" class="mt-2 text-red-500 text-sm" />
+            </div>
         </div>
 
         <!-- Remember Me -->
