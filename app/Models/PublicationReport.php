@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Observers\PublicationReportObserver;
+use App\Support\ReportPdf;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
 
@@ -27,6 +30,16 @@ class PublicationReport extends Model
         ];
     }
 
+    public function downloadName(): string
+    {
+        return (Str::limit(Str::slug($this->title), 140, '') ?: 'laporan-publikasi').'.pdf';
+    }
+
+    public function downloadUrl(): ?string
+    {
+        return $this->pdf_path ? ReportPdf::url($this->pdf_path, $this->downloadName()) : null;
+    }
+
     public function getFileSizeAttribute(): string
     {
         if (! $this->pdf_path) {
@@ -39,11 +52,12 @@ class PublicationReport extends Model
         $cacheKey = 'report-file-size:'.md5($this->pdf_path);
 
         return \Illuminate\Support\Facades\Cache::rememberForever($cacheKey, function () {
-            if (! \Illuminate\Support\Facades\Storage::disk('public')->exists($this->pdf_path)) {
+            $disk = Storage::disk(ReportPdf::disk($this->pdf_path));
+            if (! $disk->exists($this->pdf_path)) {
                 return 'N/A';
             }
 
-            $bytes = \Illuminate\Support\Facades\Storage::disk('public')->size($this->pdf_path);
+            $bytes = $disk->size($this->pdf_path);
 
             if ($bytes >= 1048576) {
                 return number_format($bytes / 1048576, 2) . ' mb';

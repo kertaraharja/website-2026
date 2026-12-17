@@ -3,15 +3,15 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\PublicationReportResource\Pages;
-use App\Filament\Resources\PublicationReportResource\RelationManagers;
+use App\Support\ReportPdf;
 use App\Models\PublicationReport;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class PublicationReportResource extends Resource
 {
@@ -42,8 +42,21 @@ class PublicationReportResource extends Resource
                 Forms\Components\FileUpload::make('pdf_path')
                     ->label('File Laporan (PDF)')
                     ->acceptedFileTypes(['application/pdf'])
-                    ->disk('public')
-                    ->directory('reports/pdfs')
+                    ->disk('s3')
+                    ->visibility('private')
+                    ->fetchFileInformation(false)
+                    ->getUploadedFileUsing(function (string $file): array {
+                        $disk = Storage::disk(ReportPdf::disk($file));
+
+                        return [
+                            'name' => basename($file),
+                            'size' => $disk->exists($file) ? $disk->size($file) : 0,
+                            'type' => 'application/pdf',
+                            'url' => ReportPdf::url($file),
+                        ];
+                    })
+                    ->openable()
+                    ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file) => ReportPdf::store($file))
                     ->maxSize(20480) // 20MB (dalam KB)
                     ->helperText('Maksimal ukuran file 20MB.')
                     ->required(),
